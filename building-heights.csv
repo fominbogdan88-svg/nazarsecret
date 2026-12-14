@@ -26,7 +26,7 @@
 34561639,,улица Хитарова,48,,,9,directory,https://openaddress.ru/houses/street/07d3fd74-4810-4b4c-924e-fe3553b61df6
 34561640,,улица Хитарова,46,,,12,directory,https://openaddress.ru/houses/street/07d3fd74-4810-4b4c-924e-fe3553b61df6
 34561641,,улица Хитарова,44,,,9,directory,https://openaddress.ru/houses/street/07d3fd74-4810-4b4c-924e-fe3553b61df6
-34561642,,улица Хитарова,42,,,10,unknown,
+34561642,,улица Хитарова,42,,,9,directory,https://2gis.ru/novokuznetsk/firm/844953211569786
 34561643,,улица Хитарова,40,,,12,directory,https://openaddress.ru/houses/street/07d3fd74-4810-4b4c-924e-fe3553b61df6
 34561644,,улица Хитарова,38,,,12,directory,https://openaddress.ru/houses/street/07d3fd74-4810-4b4c-924e-fe3553b61df6
 34561645,,проспект Энтузиастов,45,,,15,directory,https://openaddress.ru/houses/street/438ee74c-385e-4af2-86b4-6a15a81a316f
@@ -61,14 +61,14 @@
 34561674,,проспект Энтузиастов,55,,,12,directory,https://2gis.ru/novokuznetsk/firm/844953211114793
 34561675,,улица Спартака,16,,,15,directory,https://openaddress.ru/houses/street/ec5068e0-52b6-42f1-b8d8-7a8affc9872a
 34561676,,улица Спартака,14,,,15,directory,https://openaddress.ru/houses/street/ec5068e0-52b6-42f1-b8d8-7a8affc9872a
-34561677,,улица Спартака,12,,,10,unknown,
+34561677,,улица Спартака,12,,,15,directory,https://2gis.ru/novokuznetsk/geo/845060585291816
 34561678,,улица Спартака,16А,,,15,directory,https://openaddress.ru/houses/street/ec5068e0-52b6-42f1-b8d8-7a8affc9872a
 34561679,,улица Спартака,14А,,,15,directory,https://openaddress.ru/houses/street/ec5068e0-52b6-42f1-b8d8-7a8affc9872a
 34561681,,Пионерский проспект,35,,,27,directory,https://openaddress.ru/houses/street/8a6c17b3-5085-499b-b157-ec2b1a71d9ef
 34561682,,Пионерский проспект,37,,,27,directory,https://openaddress.ru/houses/street/8a6c17b3-5085-499b-b157-ec2b1a71d9ef
 34561683,,Пионерский проспект,39,,9,27,levels,
 34561684,,Пионерский проспект,45,,5,15,levels,
-34561685,,Пионерский проспект,36,,,10,unknown,
+34561685,,Пионерский проспект,36,,,9,directory,https://2gis.ru/novokuznetsk/firm/844953211114910
 34561686,,Пионерский проспект,36А,,9,27,levels,
 34561687,,Пионерский проспект,40,,,15,directory,https://openaddress.ru/houses/street/8a6c17b3-5085-499b-b157-ec2b1a71d9ef
 34561688,,Пионерский проспект,38,,,10,unknown,
@@ -95,8 +95,8 @@
 34561727,Октябрь,проспект Металлургов,42,,,9,directory,https://2gis.ru/novokuznetsk/firm/844953211109633
 34561747,,Пионерский проспект,39,,9,27,levels,
 34561748,,улица Кирова,25А,,,30,directory,https://openaddress.ru/houses/street/d6f7e466-2535-4827-9b94-2f7326aeb709
-34561749,Постоянная сессия Областного Суда,проспект Энтузиастов,26,,,10,unknown,
-34561750,,проспект Энтузиастов,30,,,10,unknown,
+34561749,Постоянная сессия Областного Суда,проспект Энтузиастов,26,,,6,directory,https://2gis.ru/novokuznetsk/firm/844953211117283
+34561750,,проспект Энтузиастов,30,,,6,directory,https://2gis.ru/novokuznetsk/geo/845060585291895
 34561756,,Кузнецкстроевский проспект,8; 10,,,10,unknown,
 34561757,,Кузнецкстроевский проспект,12,,,15,directory,https://openaddress.ru/houses/street/3524012d-7522-48ea-ab9e-4eefbda5c62c
 34561758,,Пионерский проспект,53,,,30,directory,https://openaddress.ru/houses/street/8a6c17b3-5085-499b-b157-ec2b1a71d9ef
@@ -106,7 +106,7 @@
 34561763,,Кузнецкстроевский проспект,30,,,27,directory,https://openaddress.ru/houses/street/3524012d-7522-48ea-ab9e-4eefbda5c62c
 34562891,,Пионерский проспект,32,,,15,directory,https://openaddress.ru/houses/street/8a6c17b3-5085-499b-b157-ec2b1a71d9ef
 34562892,,Кузнецкстроевский проспект,14,,,10,unknown,
-34562893,,Кузнецкстроевский проспект,16,,,10,unknown,
+34562893,,Кузнецкстроевский проспект,16,,,6,directory,https://2gis.ru/novokuznetsk/firm/844953211267219
 34562895,,Кузнецкстроевский проспект,20,,,15,directory,https://openaddress.ru/houses/street/3524012d-7522-48ea-ab9e-4eefbda5c62c
 34562896,Гимназия № 62,улица Тольятти,39,,,12,directory,https://2gis.ru/novokuznetsk/firm/844953211114717
 34562898,,улица Тольятти,37А,,,10,unknown,
@@ -122,7 +122,7 @@
 35709900,,Транспортная улица,5,,5,15,levels,
 35709901,,проспект Бардина,6,,5,15,levels,
 35709903,,проспект Бардина,3,,5,15,levels,
-35709904,,проспект Курако,4,,,10,unknown,
+35709904,,проспект Курако,4,,,15,directory,https://2gis.ru/novokuznetsk/geo/845060585293640
 35709905,,проспект Курако,1,,,15,directory,https://openaddress.ru/houses/street/a08fcaf4-218b-48c3-85f3-9e672ad84374
 35709906,,проспект Курако,3,,,15,directory,https://openaddress.ru/houses/street/a08fcaf4-218b-48c3-85f3-9e672ad84374
 35709918,,проспект Бардина,5,,,15,directory,https://openaddress.ru/houses/street/3818aeff-ffbe-4100-99e3-14c3bd4eb1cf
@@ -139,8 +139,8 @@
 35709933,,Транспортная улица,23,,5,15,levels,
 35709934,,Транспортная улица,21,,5,15,levels,
 35709935,,Транспортная улица,27,,5,15,levels,
-35709936,Институт повышения квалификации,Транспортная улица,17,,,10,unknown,
-35709938,,проспект Курако,6,,,10,unknown,
+35709936,Институт повышения квалификации,Транспортная улица,17,,,6,directory,https://konsultants.ru/novokuznetsk/map/address/2582904
+35709938,,проспект Курако,6,,,15,directory,https://2gis.ru/novokuznetsk/geo/845060585293620
 61453144,Бассейн Витязь,улица Спартака,9,,,9,directory,https://2gis.ru/novokuznetsk/firm/844953211109691
 61453145,,,,,,10,unknown,
 61453146,,,,,,10,unknown,
@@ -158,12 +158,12 @@
 61453158,,,,,,10,unknown,
 61475814,Дом быта,проспект Бардина,42,,5,15,levels,
 61475818,,проезд Курбатова,1,,,18,directory,https://openaddress.ru/houses/street/627dde2c-fe93-4565-ab86-088af087c38a
-61475823,Главный корпус,проспект Бардина,28,,,10,unknown,
+61475823,Главный корпус,проспект Бардина,28,,,12,directory,https://2gis.ru/novokuznetsk/search/%D0%93%D0%BE%D1%80%D0%BE%D0%B4%D1%81%D0%BA%D0%B0%D1%8F%20%D0%B1%D0%BE%D0%BB%D1%8C%D0%BD%D0%B8%D1%86%D0%B0%201
 61475838,,,,,,10,unknown,
 61475839,,,,,,10,unknown,
 61475843,,,,,,10,unknown,
 61475852,Храм преподобного Сергия Радонежского,,,,,10,unknown,
-61475856,,улица Бардина,32,,,10,unknown,
+61475856,,улица Бардина,32,,,15,directory,https://2gis.ru/novokuznetsk/firm/844953211229965
 61478569,,Октябрьский проспект,2А,,,15,directory,https://openaddress.ru/houses/street/20c5065f-2003-417d-bdf2-d6dfb030a580
 61478570,,проезд Курбатова,1А,,,9,directory,https://2gis.ru/novokuznetsk/geo/845060585292880
 61478572,,проспект Бардина,44,,,15,directory,https://openaddress.ru/houses/street/3818aeff-ffbe-4100-99e3-14c3bd4eb1cf
@@ -189,7 +189,7 @@
 67215843,,улица Кирова,65,,,27,directory,https://openaddress.ru/houses/street/d6f7e466-2535-4827-9b94-2f7326aeb709
 67215844,,улица Тольятти,31,,,10,unknown,
 67215845,,улица Тольятти,33,,,27,directory,https://openaddress.ru/houses/street/0f5afb24-4c44-46ae-8fde-e028792f6b13
-68740166,,улица Орджоникидзе,38А,,,10,unknown,
+68740166,,улица Орджоникидзе,38А,,,3,directory,https://kemerovo.cian.ru/kupit-ofis-v-biznes-centre-kemerovskaya-oblast-novokuzneck/
 70513247,,улица Хитарова,56,,5,15,levels,
 70513248,,Пионерский проспект,26,,,10,unknown,
 70513249,,проспект Энтузиастов,37,,4,12,levels,
@@ -216,7 +216,7 @@
 72695369,Детский сад №18 Ладушка,Октябрьский проспект,11А,,,6,directory,https://2gis.ru/novokuznetsk/firm/844953211109385
 72695375,Детский сад №231,Октябрьский проспект,11,,,10,unknown,
 72695384,,улица Кирова,52,,,51,directory,https://openaddress.ru/houses/street/d6f7e466-2535-4827-9b94-2f7326aeb709
-72695389,,улица Кирова,58А,,,10,unknown,
+72695389,,улица Кирова,58А,,,6,directory,https://kemerovo.cian.ru/snyat-pomeshenie-kemerovskaya-oblast-novokuzneck-centralnyy-04954/
 72695401,,улица Циолковского,59,,3,9,levels,
 72695410,,улица Кирова,56,,,15,directory,https://openaddress.ru/houses/street/d6f7e466-2535-4827-9b94-2f7326aeb709
 72695412,,Октябрьский проспект,15,,,15,directory,https://openaddress.ru/houses/street/20c5065f-2003-417d-bdf2-d6dfb030a580
@@ -228,7 +228,7 @@
 73159467,,,,,,10,unknown,
 74863528,,улица Кирова,49,,,15,directory,https://openaddress.ru/houses/street/d6f7e466-2535-4827-9b94-2f7326aeb709
 74863530,,улица Кирова,37,,,15,directory,https://openaddress.ru/houses/street/d6f7e466-2535-4827-9b94-2f7326aeb709
-74863531,,улица Кирова,45А,,,10,unknown,
+74863531,,улица Кирова,45А,,,3,directory,https://2gis.ru/novokuznetsk/search/%D0%9D%D0%BE%D0%B2%D0%BE%D0%BA%D1%83%D0%B7%D0%BD%D0%B5%D1%86%D0%BA%20%D0%BA%D0%B8%D1%80%D0%BE%D0%B2%D0%B0%2045
 74863532,,Пионерский проспект,42А,,,10,unknown,
 74863533,,улица Кирова,47,,,15,directory,https://openaddress.ru/houses/street/d6f7e466-2535-4827-9b94-2f7326aeb709
 74863534,,улица Кирова,45,,,15,directory,https://openaddress.ru/houses/street/d6f7e466-2535-4827-9b94-2f7326aeb709
@@ -268,18 +268,18 @@
 78605496,,улица Кутузова,5,,5,15,levels,
 78605501,,проспект Металлургов,23,,5,15,levels,
 78605503,,проспект Металлургов,21,,4,12,levels,
-78605504,,проспект Металлургов,19,,,10,unknown,
+78605504,,проспект Металлургов,19,,,21,directory,https://city-n.ru/view/461185.html
 78605510,,улица Суворова,8,,5,15,levels,
 78605511,,проспект Металлургов,17,,,15,directory,https://openaddress.ru/houses/street/08361b79-0588-4755-beaa-007d5400a35c
 78606095,,проспект Металлургов,13,,,21,directory,https://openaddress.ru/houses/street/08361b79-0588-4755-beaa-007d5400a35c
-78606097,,улица Кутузова,4,,,10,unknown,
+78606097,,улица Кутузова,4,,,12,directory,https://2gis.ru/novokuznetsk/firm/844953211114913/tab/reviews
 78606099,,проспект Металлургов,1,,,15,directory,https://openaddress.ru/houses/street/08361b79-0588-4755-beaa-007d5400a35c
 78606100,,проспект Металлургов,9,,,15,directory,https://openaddress.ru/houses/street/08361b79-0588-4755-beaa-007d5400a35c
 78606101,,проспект Металлургов,3,,,15,directory,https://openaddress.ru/houses/street/08361b79-0588-4755-beaa-007d5400a35c
-78606102,,проспект Курако,8,,,10,unknown,
+78606102,,проспект Курако,8,,,15,directory,https://2gis.ru/novokuznetsk/geo/845060585293625
 78606103,,проспект Металлургов,5,,,21,directory,https://openaddress.ru/houses/street/08361b79-0588-4755-beaa-007d5400a35c
 78606104,,улица Кутузова,6,,,15,directory,https://openaddress.ru/houses/street/af289fd8-5ed2-437e-9a6a-204ae7c5e97b
-78606106,,проспект Металлургов,7А,,,10,unknown,
+78606106,,проспект Металлургов,7А,,,6,directory,https://2gis.ru/novokuznetsk/firm/844953211109380
 78606108,,,,,,10,unknown,
 78606110,,проспект Металлургов,11,,,10,unknown,
 79880089,,улица Кирова,27,,,12,directory,https://openaddress.ru/houses/street/d6f7e466-2535-4827-9b94-2f7326aeb709
@@ -392,8 +392,8 @@
 88010665,Детская клиническая больница,улица Сеченова,26,,,10,unknown,
 88010667,,проспект Бардина,,,,10,unknown,
 88010670,,,,,,10,unknown,
-88010676,,проспект Бардина,26,,,10,unknown,
-88010682,,улица Кутузова,23,,,10,unknown,
+88010676,,проспект Бардина,26,,,30,directory,https://2gis.ru/novokuznetsk/firm/70000001021984607
+88010682,,улица Кутузова,23,,,27,directory,https://konsultants.ru/novokuznetsk/map/address/2582779
 88010689,,улица Кутузова,25,,,10,unknown,
 88010692,Мать и дитя,улица Сеченова,30,,,6,directory,https://2gis.ru/novokuznetsk/firm/844953211300389
 88010696,Меридиан,улица Сеченова,28А,,,27,directory,https://2gis.ru/novokuznetsk/firm/844953211227372
@@ -423,7 +423,7 @@
 89534225,,,,,,10,unknown,
 89534228,"Кинотеатр ""Коммунар""",проспект Металлургов,18,,,9,directory,https://2gis.ru/novokuznetsk/geo/845060585291800
 89534660,Крытые корты,улица Спартака,3,,,6,directory,https://2gis.ru/novokuznetsk/firm/844953211341165
-89535606,Планетарий им А.А. Фёдорова,проспект Металлургов,16А,,,10,unknown,
+89535606,Планетарий им А.А. Фёдорова,проспект Металлургов,16А,,,3,directory,https://2gis.ru/novokuznetsk/search/%D0%9F%D1%80%D0%BE%D1%81%D0%BF%D0%B5%D0%BA%D1%82%20%D0%BC%D0%B5%D1%82%D0%B0%D0%BB%D0%BB%D1%83%D1%80%D0%B3%D0%BE%D0%B2%2016
 89551968,,,,,,10,unknown,
 89554966,,улица Спартака,4,,9,27,levels,
 90091994,,улица Кутузова,50,,5,15,levels,
@@ -478,13 +478,13 @@
 92363215,,Пионерский проспект,54,,,10,unknown,
 92363218,,Пионерский проспект,52,,,10,unknown,
 92363221,,улица Свердлова,3,,,10,unknown,
-92363223,,улица Свердлова,5,,,10,unknown,
+92363223,,улица Свердлова,5,,,6,directory,https://2gis.ru/novokuznetsk/firm/70000001081200267
 107775187,Детский сад №131,улица Сеченова,6А,,2,6,levels,
 107984242,,улица Кутузова,25,,,10,unknown,
 107984248,,проспект Бардина,,,,10,unknown,
 107984252,Отделение литотрипсии,улица Кутузова,17А,,,10,unknown,
 107984253,Отделение лучевой диагностики,проспект Бардина,,,,10,unknown,
-114665839,,проспект Энтузиастов,28,,,10,unknown,
+114665839,,проспект Энтузиастов,28,,,6,directory,https://2gis.ru/novokuznetsk/firm/844953211114245
 114666344,Гаражи,,,,,10,unknown,
 125758374,ЭРЦ,Кузнецкстроевский проспект,14,,,10,unknown,
 132428568,,Октябрьский проспект,2,,,15,directory,https://openaddress.ru/houses/street/20c5065f-2003-417d-bdf2-d6dfb030a580
@@ -557,7 +557,7 @@
 1384425730,,,,,,10,unknown,
 1458800978,,Транспортная улица,6/2,,,10,unknown,
 1533602584,,,,,,10,unknown,
-1535784801,Old street,проспект Бардина,12а,,,10,unknown,
+1535784801,Old street,проспект Бардина,12а,,,6,directory,https://2gis.ru/novokuznetsk/firm/844953211606416
 1538967269,,,,,,10,unknown,
 1540058330,Жар Свежар,,,,,10,unknown,
 1540988996,,,,,,10,unknown,
