@@ -267,3 +267,7 @@ osm_way_id,street,house_number,floors,source_url
 67215844,улица Тольятти,31,9,http://novokuznetsk.2map.su/address/222/785599599
 84301797,улица Циолковского,49,5,https://2gis.ru/novokuznetsk/firm/70000001096896217
 84301818,улица Сеченова,1,5,https://2gis.ru/novokuznetsk/geo/845060585292628
+34561707,Пионерский проспект,48,5,https://prawdom.ru/dom.php?hm=pioneer1_48
+34561756,Кузнецкстроевский проспект,8; 10,12,https://gkhdelo.ru/ypravliaushaia-kompaniia-kyrs-2/
+34561762,Кузнецкстроевский проспект,22; 24,12,https://openaddress.ru/houses/96b69d42-1ff6-4a0e-b23d-03b81dcb1fb6
+88029285,улица Циолковского,23,3,https://prawdom.ru/dom.php?hm=tsiolkovskogo7_23

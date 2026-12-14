@@ -81,7 +81,7 @@
 34561695,,улица Орджоникидзе,42,,,15,directory,https://openaddress.ru/houses/street/d177ef8f-2498-43f0-966f-1e7810afe385
 34561696,,улица Орджоникидзе,38,,,27,directory,https://openaddress.ru/houses/street/d177ef8f-2498-43f0-966f-1e7810afe385
 34561697,,улица Орджоникидзе,40,,,15,directory,https://openaddress.ru/houses/street/d177ef8f-2498-43f0-966f-1e7810afe385
-34561707,,Пионерский проспект,48,,,10,unknown,
+34561707,,Пионерский проспект,48,,,15,directory,https://prawdom.ru/dom.php?hm=pioneer1_48
 34561708,,Кузнецкстроевский проспект,1,,,27,directory,https://openaddress.ru/houses/street/3524012d-7522-48ea-ab9e-4eefbda5c62c
 34561709,,,,,,10,unknown,
 34561710,,,,,,10,unknown,
@@ -97,12 +97,12 @@
 34561748,,улица Кирова,25А,,,30,directory,https://openaddress.ru/houses/street/d6f7e466-2535-4827-9b94-2f7326aeb709
 34561749,Постоянная сессия Областного Суда,проспект Энтузиастов,26,,,6,directory,https://2gis.ru/novokuznetsk/firm/844953211117283
 34561750,,проспект Энтузиастов,30,,,6,directory,https://2gis.ru/novokuznetsk/geo/845060585291895
-34561756,,Кузнецкстроевский проспект,8; 10,,,10,unknown,
+34561756,,Кузнецкстроевский проспект,8; 10,,,36,directory,https://gkhdelo.ru/ypravliaushaia-kompaniia-kyrs-2/
 34561757,,Кузнецкстроевский проспект,12,,,15,directory,https://openaddress.ru/houses/street/3524012d-7522-48ea-ab9e-4eefbda5c62c
 34561758,,Пионерский проспект,53,,,30,directory,https://openaddress.ru/houses/street/8a6c17b3-5085-499b-b157-ec2b1a71d9ef
 34561760,,Кузнецкстроевский проспект,18,,,27,directory,https://openaddress.ru/houses/street/3524012d-7522-48ea-ab9e-4eefbda5c62c
 34561761,,Кузнецкстроевский проспект,20А,,,10,unknown,
-34561762,,Кузнецкстроевский проспект,22; 24,,,10,unknown,
+34561762,,Кузнецкстроевский проспект,22; 24,,,36,directory,https://openaddress.ru/houses/96b69d42-1ff6-4a0e-b23d-03b81dcb1fb6
 34561763,,Кузнецкстроевский проспект,30,,,27,directory,https://openaddress.ru/houses/street/3524012d-7522-48ea-ab9e-4eefbda5c62c
 34562891,,Пионерский проспект,32,,,15,directory,https://openaddress.ru/houses/street/8a6c17b3-5085-499b-b157-ec2b1a71d9ef
 34562892,,Кузнецкстроевский проспект,14,,,10,unknown,
@@ -404,7 +404,7 @@
 88029276,,улица Кутузова,33,,,27,directory,https://openaddress.ru/houses/street/af289fd8-5ed2-437e-9a6a-204ae7c5e97b
 88029278,Станция переливания крови,улица Кутузова,19,,,9,directory,https://2gis.ru/novokuznetsk/firm/844953211132135
 88029283,,Октябрьский проспект,4,,,15,directory,https://openaddress.ru/houses/street/20c5065f-2003-417d-bdf2-d6dfb030a580
-88029285,Кузбасский гуманитарно-педагогический институт,улица Циолковского,23,,,10,unknown,
+88029285,Кузбасский гуманитарно-педагогический институт,улица Циолковского,23,,,9,directory,https://prawdom.ru/dom.php?hm=tsiolkovskogo7_23
 88029296,,улица Кутузова,31,,,27,directory,https://openaddress.ru/houses/street/af289fd8-5ed2-437e-9a6a-204ae7c5e97b
 88029297,,улица Циолковского,27,,,10,unknown,
 88617044,,улица Кутузова,29,,,27,directory,https://openaddress.ru/houses/street/af289fd8-5ed2-437e-9a6a-204ae7c5e97b
