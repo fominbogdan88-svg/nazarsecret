@@ -50,6 +50,20 @@ for e in root.findall('way'):
     pts=[nodes[i] for i in ids]
     if not pts or max(p[0] for p in pts)<0 or min(p[0] for p in pts)>=W or max(p[1] for p in pts)<0 or min(p[1] for p in pts)>=H: continue
     ways.append((pts,tags,ids[0]==ids[-1],e.get('id')))
+# Пионерский 42А — уточнение форм по 3D-панорамам (сводка пользователя, 2026-12-14):
+# ротонда на западном торце корпуса 74863537 и переходы между корпусами (3 эт.).
+_tower_c=(53.7592075,87.132451); _tower_r=11.0
+_arc=[point(_tower_c[0]+(_tower_r/M_LAT)*math.sin(math.radians(90+180*k/12)),
+           _tower_c[1]+(_tower_r/M_LON)*math.cos(math.radians(90+180*k/12))) for k in range(13)]
+_u=[point(a,b) for a,b in [(53.759119,87.133171),(53.759285,87.133175),(53.759287,87.132990),
+    (53.759234,87.132989),(53.759236,87.132635),(53.759289,87.132636),(53.759291,87.132454)]]
+for _i,(_pts,_t,_closed,_oid) in enumerate(ways):
+    if _oid=='74863537':
+        ways[_i]=(_arc+_u,_t,True,_oid)
+ways.append(([point(a,b) for a,b in [(53.759234,87.132815),(53.759234,87.132985),(53.759332,87.132985),
+    (53.759332,87.132815),(53.759234,87.132815)]],{'building':'yes'},True,'c42a-linkA'))
+ways.append(([point(a,b) for a,b in [(53.759068,87.132985),(53.759068,87.133115),(53.759125,87.133115),
+    (53.759125,87.132985),(53.759068,87.132985)]],{'building':'yes'},True,'c42a-linkB'))
 road_count=building_count=0
 roadtypes={'motorway':20,'trunk':18,'primary':16,'secondary':14,'tertiary':12,'unclassified':8,'residential':8,'living_street':7,'service':5,'road':8}
 for pts,t,closed,osm_id in ways:
@@ -96,6 +110,13 @@ estimate_path=Path('data/estimated_unknown.csv')
 if estimate_path.exists():
     with estimate_path.open(encoding='utf-8-sig',newline='') as f:
         estimates={row['osm_way_id']:row for row in csv.DictReader(f)}
+# Palette IDs for recognizable, schematic landmarks. These are artistic
+# approximations, not a surveyed reconstruction of individual facades.
+landmarks={'61475814':9, '79880090':10, '257602883':11,
+           '1550992804':12, '34561727':10, '91553419':13,
+           '72695311':14, '61453151':10, '33282497':10,
+           '61453154':10, '61453148':10}
+styles=Image.new('L',(W,H)); dstyle=ImageDraw.Draw(styles)
 footprints=[]; report=[]
 for pts,t,closed,osm_id in ways:
     if 'building' not in t or t['building'] in ('no','roof') or not closed or len(pts)<4: continue
@@ -104,7 +125,7 @@ for pts,t,closed,osm_id in ways:
     z0=max(0,min(p[1] for p in pts)); z1=min(H-1,max(p[1] for p in pts))
     if x0>x1 or z0>z1: continue
     small=Image.new('1',(x1-x0+1,z1-z0+1)); ImageDraw.Draw(small).polygon([(x-x0,z-z0) for x,z in pts],fill=1)
-    if not np.any(np.asarray(small,dtype=bool)&inside[z0:z1+1,x0:x1+1]&~r[z0:z1+1,x0:x1+1]): continue
+    if not np.any(np.asarray(small,dtype=bool)&inside[z0:z1+1,x0:x1+1]): continue
     height,source=building_height(t)
     ref=directory.get(osm_id); source_url=''
     if source=='unknown' and ref and ref['street']==t.get('addr:street','') and ref['house_number'].upper()==t.get('addr:housenumber','').upper():
@@ -128,23 +149,45 @@ for pts,t,closed,osm_id in ways:
         floor_count=int(ref['floors'])
     if source=='estimated':
         floor_count=int(estimate['estimated_floors'])
-    # A floor needs two clear blocks plus a ceiling. Raising a measured height
-    # is an explicit modelling adjustment, not a revised real-world measurement.
-    spacing=4 if t.get('addr:street','').strip().casefold() in ('проспект металлургов','металлургов проспект') else 3
+    if osm_id=='1550992804':
+        floor_count=2; height=6; source='directory'; source_url='https://ngs42.ru/text/food/2022/12/28/71931896/'
+    if osm_id=='91553419' and source=='estimated':
+        # Pool halls do not fit a neighbouring-apartment floor estimate.
+        floor_count=0; height=10; source='unknown'; source_url=''
+    if osm_id in ('c42a-linkA','c42a-linkB'):
+        floor_count=3; height=12; source='directory'; source_url='панорамы пользователя (2026-12-14)'
+    # Three clear blocks between floor/ceiling slabs, i.e. four per storey.
+    # Raising a measured height is a modelling adjustment, not a measurement.
+    spacing=4
     if floor_count: height=max(height,spacing*floor_count)
-    counts[source]+=1; building_count+=1; footprints.append((height,pts,floor_count,spacing))
+    counts[source]+=1; building_count+=1; footprints.append((height,pts,floor_count,spacing,landmarks.get(osm_id,0)))
     report.append([osm_id,t.get('name',''),t.get('addr:street',''),t.get('addr:housenumber',''),t.get('height',''),t.get('building:levels',''),height,source,source_url,floor_count or ''])
 # Draw tall footprints last so a smaller overlapping OSM feature cannot hide them.
-for height,pts,floor_count,spacing in sorted(footprints,key=lambda v:v[0]):
+for height,pts,floor_count,spacing,style in sorted(footprints,key=lambda v:v[0]):
     db.polygon(pts,fill=height)
     df.polygon(pts,fill=floor_count)
     ds.polygon(pts,fill=spacing)
     # Replace the previous outline inside this polygon when footprints overlap.
     dfw.polygon(pts,fill=0,outline=1)
-b=np.asarray(buildings,dtype=np.uint16).copy(); b[~inside|r]=0
+    dstyle.polygon(pts,fill=style)
+b=np.asarray(buildings,dtype=np.uint16).copy(); b[~inside]=0
+# Buildings win where approximate road widths overlap their footprints. Without
+# this, clipping by the road mask can remove an entire side of a house.
+r=r & (b==0); mark=mark & r
+plaza_mask=plaza_mask & (b==0); monument_mask=monument_mask & plaza_mask
 floors=np.asarray(floor_counts,dtype=np.uint16).copy(); floors[b==0]=0
 spacings=np.asarray(floor_spacing,dtype=np.uint8)
-bw=np.asarray(building_walls,dtype=bool)&(b>0)
+# Preserve visible contours and close exterior/height-step boundaries even
+# after overlapping polygons or clipping at the world boundary.
+bw=np.asarray(building_walls,dtype=bool).copy() & (b>0)
+padded=np.pad(b,1)
+for dz,dx in ((0,1),(0,-1),(1,0),(-1,0)):
+    neighbour=padded[1+dz:1+dz+H,1+dx:1+dx+W]
+    bw |= (b>0) & (b>neighbour)
+# Structural invariant: every exposed footprint pixel must be a wall.
+assert not np.any((b>0) & ~bw & ((b>padded[1:H+1,:W]) | (b>padded[1:H+1,2:W+2]) | (b>padded[:H,1:W+1]) | (b>padded[2:H+2,1:W+1])))
+assert not np.any((b>0)&(floors>0)&(spacings<4))
+style_map=np.asarray(styles,dtype=np.uint8)
 w=np.asarray(wall,dtype=bool); tr=np.asarray(trim,dtype=bool)&~w
 print('Candidate roads:',road_count,'buildings inside:',building_count,'sources:',counts,'bounds:',W,H,flush=True)
 with open('output/building-heights.csv','w',encoding='utf-8-sig',newline='') as f:
@@ -156,10 +199,11 @@ def longs(a,bits):
     shifts=(np.arange(per,dtype=np.uint64)*np.uint64(bits))[None,:]
     return np.bitwise_or.reduce(a<<shifts,axis=1).view(np.int64)
 Sg=n.String; C=n.Compound; I=n.Int; B=n.Byte; L=n.Long
-palette=n.List[C]([C({'Name':Sg('minecraft:'+s)}) for s in ['air','bedrock','dirt','grass_block','black_concrete','white_concrete','gray_concrete','polished_deepslate','smooth_stone']])
+palette=n.List[C]([C({'Name':Sg('minecraft:'+s)}) for s in ['air','bedrock','dirt','grass_block','black_concrete','white_concrete','gray_concrete','polished_deepslate','smooth_stone','light_gray_concrete','white_terracotta','orange_terracotta','green_terracotta','light_blue_terracotta','yellow_terracotta','light_blue_stained_glass']])
 biomes=C({'palette':n.List[Sg]([Sg('minecraft:plains')])})
 def chunk(cx,cz):
     x,z=cx*16,cz*16; rs=r[z:z+16,x:x+16]; ms=mark[z:z+16,x:x+16]; bs=b[z:z+16,x:x+16]; fs=floors[z:z+16,x:x+16]; ss=spacings[z:z+16,x:x+16]; bws=bw[z:z+16,x:x+16]; ws=w[z:z+16,x:x+16]; ts=tr[z:z+16,x:x+16]; ps=plaza_mask[z:z+16,x:x+16]; mon=monument_mask[z:z+16,x:x+16]
+    st=style_map[z:z+16,x:x+16]; zz,xx=np.indices(bs.shape); xx=xx+x; zz=zz+z
     max_height=int(bs.max())
     # Positions are indexed from y=-64. Surface is y=-61 (index 3).
     end_index=max(15,4+max_height, 4+WALL_HEIGHT if np.any(ws|ts) else 0)
@@ -177,6 +221,15 @@ def chunk(cx,cz):
                 # Hollow shells, roof and solid intermediate floor slabs.
                 slab=(((ss==3)&(relative_y%3==0)) | ((ss==4)&(relative_y%4==0))) & (relative_y<fs*ss)
                 v[ly][active & (bws | (bs==relative_y) | slab)]=6
+                # Colored walls, glass strips and pale cornices. The patterns
+                # intentionally remain schematic and never alter roof/slabs.
+                facade=active & bws & (st>0)
+                v[ly][facade]=st[facade]
+                if relative_y>1 and relative_y%4 in (1,2):
+                    windows=facade & (((xx+zz)%5)<3) & (bs>relative_y+1)
+                    v[ly][windows]=15
+                if relative_y%4==0:
+                    v[ly][facade]=5
                 if y<=9: v[ly][mon]=6
                 if relative_y<=WALL_HEIGHT: v[ly][ts]=7; v[ly][ws]=1
         if section_index and not np.any(v): continue
