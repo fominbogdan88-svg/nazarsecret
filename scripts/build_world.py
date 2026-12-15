@@ -64,6 +64,126 @@ ways.append(([point(a,b) for a,b in [(53.759234,87.132815),(53.759234,87.132985)
     (53.759332,87.132815),(53.759234,87.132815)]],{'building':'yes'},True,'c42a-linkA'))
 ways.append(([point(a,b) for a,b in [(53.759068,87.132985),(53.759068,87.133115),(53.759125,87.133115),
     (53.759125,87.132985),(53.759068,87.132985)]],{'building':'yes'},True,'c42a-linkB'))
+# ===== Сити Молл (Кирова, 55; way 257602883): детальная сборка =====
+# Пятиуровневое здание (цоколь + 4 этажа) по данным nk-citymall.ru, tcshops.ru,
+# планам эвакуации и фото: атриумы со звенящими фонарями, купол на крыше.
+from PIL import ImageFilter
+MALL_ID='257602883'
+_mall_poly=[p for p,t,c,o in ways if o==MALL_ID][0]
+def _raster(poly,mode):
+    img=Image.new('L',(W,H)); d=ImageDraw.Draw(img)
+    if mode=='fill': d.polygon(poly,fill=1)
+    else: d.polygon(poly,outline=1)
+    return np.asarray(img,dtype=bool)
+mall_fp=_raster(_mall_poly,'fill')
+mall_perim=_raster(_mall_poly,'line')&mall_fp
+def _rot_ellipse(cx,cz,rx,ry,deg):
+    th=math.radians(deg); pts=[]
+    for k in range(24):
+        t=2*math.pi*k/24; dx,dy=rx*math.cos(t),ry*math.sin(t)
+        pts.append((cx+dx*math.cos(th)-dy*math.sin(th),cz+dx*math.sin(th)+dy*math.cos(th)))
+    return pts
+_ax=math.degrees(math.atan2(124,63))   # главная ось комплекса (x — восток, z — юг)
+_p0=_mall_poly[0]; _p14=_mall_poly[14]
+def _along(t):
+    return (_p0[0]+(_p14[0]-_p0[0])*t,_p0[1]+(_p14[1]-_p0[1])*t)
+A1=(*_along(0.80),13,13,_ax)   # южный овальный атриум (над ним купол)
+A2=(*_along(0.52),26,10,_ax)   # центральная галерея
+A3=(*_along(0.20),15,9,_ax)    # северная галерея (у кинотеатра)
+_v=Image.new('L',(W,H)); _dv=ImageDraw.Draw(_v)
+for _cx,_cz,_rx,_ry,_d in (A1,A2,A3):
+    _dv.polygon(_rot_ellipse(_cx,_cz,_rx,_ry,_d),fill=1)
+void=np.asarray(_v,dtype=bool)
+fp_er=np.asarray(Image.fromarray((mall_fp*255).astype(np.uint8)).filter(ImageFilter.MinFilter(17)),dtype=bool)
+void&=fp_er
+void_d3=np.asarray(Image.fromarray((void*255).astype(np.uint8)).filter(ImageFilter.MaxFilter(7)),dtype=bool)
+void_d9=np.asarray(Image.fromarray((void*255).astype(np.uint8)).filter(ImageFilter.MaxFilter(19)),dtype=bool)
+ring=void_d3&~void                      # перила по краю атриумов
+gallery=void_d9&~void_d3&mall_fp        # галереи вокруг атриумов
+# перегородки магазинов: сетка юнитов 13 м с дверными проёмами
+_gi=np.indices((H,W))
+grid=((_gi[0]%13==0)|(_gi[1]%13==0))
+doors=((_gi[0]+_gi[1])%7<2)
+part=grid&mall_fp&~void_d9&~doors
+# ядра: лестницы/лифты
+_perp=(math.cos(math.radians(_ax+90)),math.sin(math.radians(_ax+90)))
+def _rect_mask(cx,cz,w,h,deg):
+    img=Image.new('L',(W,H)); d=ImageDraw.Draw(img)
+    th=math.radians(deg); pts=[]
+    for sx,sy in ((-w,-h),(w,-h),(w,h),(-w,h)):
+        pts.append((cx+sx*math.cos(th)-sy*math.sin(th),cz+sx*math.sin(th)+sy*math.cos(th)))
+    d.polygon(pts,fill=1); return np.asarray(img,dtype=bool)
+core=np.zeros((H,W),bool)
+for _t,_off in ((0.30,24),(0.62,-22),(0.88,20)):
+    _cx,_cz=_along(_t); _cx+=_perp[0]*_off; _cz+=_perp[1]*_off
+    core|=_rect_mask(_cx,_cz,3,3,_ax)
+core&=fp_er
+# «Лента» (гипермаркет) в цоколе, западная часть
+lenta=_rect_mask(*_along(0.10),22,14,_ax)&fp_er
+lenta_edge=np.asarray(Image.fromarray((lenta*255).astype(np.uint8)).filter(ImageFilter.MaxFilter(3)),dtype=bool)&~lenta
+# каток на 4 этаже (юго-восточное крыло)
+ice=_rect_mask(*_along(0.88),14,8,_ax)&fp_er
+# кинотеатр «Планета Кино Сити»: 7 залов (тёмные объёмы) вдоль северо-востока
+cine=np.zeros((H,W),bool)
+for _t in (0.12,0.215,0.31,0.405,0.50,0.595,0.69):
+    _cx,_cz=_along(_t); _cx+=_perp[0]*(-27); _cz+=_perp[1]*(-27)
+    cine|=_rect_mask(_cx,_cz,7,5,_ax)
+cine&=fp_er
+# фудкорт у северного атриума: стойки
+food=np.zeros((H,W),bool)
+for _i in range(6):
+    _cx,_cz=_along(0.30); _cx+=_perp[0]*(-16-_i*4); _cz+=_perp[1]*(-16-_i*4)
+    food|=_rect_mask(_cx,_cz,1,1,_ax)
+food&=fp_er
+# входы: разрывы фасада на уровне 1 этажа
+entr=np.zeros((H,W),bool)
+_de=ImageDraw.Draw(Image.fromarray(entr.astype(np.uint8)*255))
+for _t in (0.25,0.50,0.75):
+    _cx,_cz=_along(_t)
+    _de.line([_cx-_perp[0]*60,_cz-_perp[1]*60,_cx+_perp[0]*60,_cz+_perp[1]*60],fill=1,width=2)
+entr&=mall_perim
+# въезд-пандус в подземную парковку (юго-восток)
+ramp_h=np.full((H,W),-1,np.int8)
+_rx,_rz=_along(0.93); _rx+=_perp[0]*30; _rz+=_perp[1]*30
+for _k in range(14):
+    _x=int(_rx-_perp[0]*_k); _z=int(_rz-_perp[1]*_k)
+    for _dx in range(-1,2):
+        for _dz in range(-1,2):
+            ramp_h[_z+_dz,_x+_dx]=max(0,3-(_k//5))
+ramp_h[~(ramp_h>=0)]= -1
+ramp_m=ramp_h>=0
+# эскалаторы: пары ступеней через атриум (1→2, 2→3, 3→4)
+esc={}
+def _escalator(x0,z0,dx,dz,base_y):
+    for k in range(13):
+        y=base_y+min(3,k//4)
+        for lane in (0,1):
+            x=int(x0+dx*k)
+            z=int(z0+dz*k)
+            esc[(x+lane*int(-dz),z+lane*int(dx))]=(y,6)
+for _by in (5,9,13):
+    _cx,_cz=_along(0.52)
+    _escalator(_cx+_perp[0]*11,_cz+_perp[1]*11,math.cos(math.radians(_ax)),math.sin(math.radians(_ax)),_by)
+    _escalator(_cx-_perp[0]*11,_cz-_perp[1]*11,-math.cos(math.radians(_ax)),-math.sin(math.radians(_ax)),_by)
+    _cx2,_cz2=_along(0.80)
+    _escalator(_cx2+_perp[0]*11,_cz2+_perp[1]*11,math.cos(math.radians(_ax)),math.sin(math.radians(_ax)),_by)
+# купол над южным овалом + фонари над галереями (высота над крышей y=20)
+mextra=np.zeros((H,W),dtype=np.uint8)
+_yy,_xx=np.indices((H,W))
+_dome_cx,_dome_cz,_dr=A1[0],A1[1],13.0
+_dd=np.hypot(_xx-_dome_cx,_yy-_dome_cz)
+_dome=np.where(_dd<_dr,np.ceil(np.sqrt(np.maximum(0,_dr**2-_dd**2))).astype(np.uint8),0)
+mextra=np.maximum(mextra,_dome)
+for _a in (A2,A3):
+    _cx,_cz,_rx,_ry,_d=_a
+    _th=math.radians(_d)
+    _ux,_uz=math.cos(_th),math.sin(_th)
+    _proj=(_xx-_cx)*_ux+(_yy-_cz)*_uz
+    _perpd=np.hypot((_xx-_cx)-_proj*_ux,(_yy-_cz)-_proj*_uz)
+    _gable=np.where((_proj/_rx)**2+(_perpd/_ry)**2<1.0,np.maximum(0,4-(_perpd//3)).astype(np.uint8),0)
+    mextra=np.maximum(mextra,_gable)
+mall_top_extra=mextra
+print('Сити Молл: контур',int(mall_fp.sum()),'м2; атриумы',int(void.sum()),'м2; купол до +',int(mextra.max()),'блоков',flush=True)
 road_count=building_count=0
 roadtypes={'motorway':20,'trunk':18,'primary':16,'secondary':14,'tertiary':12,'unclassified':8,'residential':8,'living_street':7,'service':5,'road':8}
 for pts,t,closed,osm_id in ways:
@@ -180,6 +300,8 @@ for pts,t,closed,osm_id in ways:
         floor_count=0; height=10; source='unknown'; source_url=''
     if osm_id in ('c42a-linkA','c42a-linkB'):
         floor_count=3; height=12; source='directory'; source_url='панорамы пользователя (2026-12-14)'
+    if osm_id==MALL_ID:
+        floor_count=5; height=20; source='directory'; source_url='https://www.nk-citymall.ru/about/'
     if osm_id in HOH:
         height=HOH[osm_id]; floor_count=0; source='directory'; source_url='данные пользователя (2026-12-14)'
     # Three clear blocks between floor/ceiling slabs, i.e. four per storey.
@@ -244,6 +366,41 @@ print('Candidate roads:',road_count,'buildings inside:',building_count,'sources:
 with open('output/building-heights.csv','w',encoding='utf-8-sig',newline='') as f:
     writer=csv.writer(f); writer.writerow(['osm_way_id','name','street','house_number','osm_height_m','osm_levels','built_height_blocks','source','source_url','modeled_floors']); writer.writerows(report)
 
+# Слой Сити Молла по высоте y: перекрытия, перегородки, атриумы, купол, фонари.
+def mall_layer(y,sl):
+    z0,z1=sl[0].start,sl[0].stop; x0,x1=sl[1].start,sl[1].stop
+    fp=mall_fp[sl]; pm=mall_perim[sl]; vo=void[sl]; rg=ring[sl]; pa=part[sl]; co=core[sl]
+    le=lenta_edge[sl]; ic=ice[sl]; cn=cine[sl]; fd=food[sl]; en=entr[sl]
+    rh=ramp_h[sl]; rm=ramp_m[sl]; me=mall_top_extra[sl]
+    gx,gz=np.meshgrid(np.arange(x0,x1),np.arange(z0,z1))
+    out=np.zeros(fp.shape,np.uint8)
+    if y==0:
+        out[fp]=8
+    elif 1<=y<=3:
+        out[((gz%9<2)&(gx%9<2))&fp]=7
+        out[le&fp]=5
+        out[rm&(rh>=y-1)]=8
+    elif y in (4,8,12,16,20):
+        out[fp]=8
+        if y in (8,12,16,20): out[vo]=0
+        if y==16: out[ic]=13
+    elif y in (5,6,7,9,10,11,13,14,15,17,18,19):
+        out[pa]=5; out[co]=7; out[rg]=15
+        out[pm]=15
+        out[pm&((gx+gz)%5==0)]=5
+        if y<=7: out[en]=0
+        if y>=17:
+            out[cn]=4; out[fd]=5
+    elif y>20:
+        h=y-20
+        zone=me>=h
+        out[zone]=15
+        out[zone&((gx+gz)%4==0)]=5
+        out[pm&(h==1)]=5
+    for (ex,ez),(ey,blk) in esc.items():
+        if ey==y and z0<=ez<z1 and x0<=ex<x1: out[ez-z0,ex-x0]=blk
+    return out
+
 # Minecraft's padded packed-long representation.
 def longs(a,bits):
     per=64//bits; a=np.asarray(a,dtype=np.uint64).ravel(); a=np.pad(a,(0,(-len(a))%per)); a=a.reshape(-1,per)
@@ -254,7 +411,7 @@ palette=n.List[C]([C({'Name':Sg('minecraft:'+s)}) for s in ['air','bedrock','dir
 biomes=C({'palette':n.List[Sg]([Sg('minecraft:plains')])})
 def chunk(cx,cz):
     x,z=cx*16,cz*16; rs=r[z:z+16,x:x+16]; ms=mark[z:z+16,x:x+16]; bs=b[z:z+16,x:x+16]; fs=floors[z:z+16,x:x+16]; ss=spacings[z:z+16,x:x+16]; bws=bw[z:z+16,x:x+16]; ws=w[z:z+16,x:x+16]; ts=tr[z:z+16,x:x+16]; ps=plaza_mask[z:z+16,x:x+16]; mon=monument_mask[z:z+16,x:x+16]
-    st=style_map[z:z+16,x:x+16]; cm=canopy_map[z:z+16,x:x+16]; zz,xx=np.indices(bs.shape); xx=xx+x; zz=zz+z
+    st=style_map[z:z+16,x:x+16]; cm=canopy_map[z:z+16,x:x+16]; mfp=mall_fp[z:z+16,x:x+16]; zz,xx=np.indices(bs.shape); xx=xx+x; zz=zz+z
     max_height=int(bs.max())
     # Positions are indexed from y=-64. Surface is y=-61 (index 3).
     end_index=max(15,4+max_height, 4+WALL_HEIGHT if np.any(ws|ts) else 0)
@@ -287,9 +444,14 @@ def chunk(cx,cz):
                     v[ly][facade]=5
                 if y<=9: v[ly][mon]=6
                 if relative_y<=WALL_HEIGHT: v[ly][ts]=7; v[ly][ws]=1
+        if mfp.any():
+            for ly in range(16):
+                y=section_index*16+ly
+                lay=mall_layer(y,(slice(z,z+16),slice(x,x+16)))
+                v[ly][mfp]=lay[mfp]
         if section_index and not np.any(v): continue
         sections.append(C({'Y':B(-4+section_index),'block_states':C({'palette':palette,'data':n.LongArray(longs(v,4))}),'biomes':biomes}))
-    top=np.maximum(4,4+bs).astype(np.uint16); top[ts|ws]=np.maximum(top[ts|ws],4+WALL_HEIGHT); top[mon]=np.maximum(top[mon],10)
+    top=np.maximum(4,4+bs+mall_top_extra[z:z+16,x:x+16]).astype(np.uint16); top[ts|ws]=np.maximum(top[ts|ws],4+WALL_HEIGHT); top[mon]=np.maximum(top[mon],10)
     hm=n.LongArray(longs(top,9))
     data=C({'DataVersion':I(3955),'xPos':I(cx),'zPos':I(cz),'yPos':I(-4),'Status':Sg('minecraft:full'),'LastUpdate':L(0),'InhabitedTime':L(0),'sections':n.List[C](sections),'block_entities':n.List[C]([]),'block_ticks':n.List[C]([]),'fluid_ticks':n.List[C]([]),'Heightmaps':C({'WORLD_SURFACE':hm,'OCEAN_FLOOR':hm,'MOTION_BLOCKING':hm,'MOTION_BLOCKING_NO_LEAVES':hm}),'structures':C({'starts':C({}),'References':C({})})})
     buf=io.BytesIO(); n.File(data).write(buf); return zlib.compress(buf.getvalue(),3)
