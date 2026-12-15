@@ -213,6 +213,29 @@ for dz,dx in ((0,1),(0,-1),(1,0),(-1,0)):
     bw |= (b>0) & (b>neighbour)
 # Structural invariant: every exposed footprint pixel must be a wall.
 assert not np.any((b>0) & ~bw & ((b>padded[1:H+1,:W]) | (b>padded[1:H+1,2:W+2]) | (b>padded[:H,1:W+1]) | (b>padded[2:H+2,1:W+1])))
+# Сквозная проверка стен: периметр каждого дома должен быть сплошной стеной.
+# Исключения: навесы (столбы по заказу) и участки, утопленные в соседний объём
+# (переходы корпусов 42А, наложения контуров OSM) — там проход/общий объём.
+cnt=np.zeros((H,W),dtype=np.uint16)
+chk=Image.new('L',(W,H)); dchk=ImageDraw.Draw(chk)
+for _h,_pts,_f,_s,_st,_c in footprints:
+    _x0=max(0,min(p[0] for p in _pts)-2); _x1=min(W,max(p[0] for p in _pts)+3)
+    _y0=max(0,min(p[1] for p in _pts)-2); _y1=min(H,max(p[1] for p in _pts)+3)
+    dchk.rectangle([_x0,_y0,_x1,_y1],fill=0); dchk.polygon(_pts,fill=1)
+    cnt[_y0:_y1,_x0:_x1]+=np.asarray(chk,dtype=np.uint8)[_y0:_y1,_x0:_x1]
+forced=checked=0; forced_ids=[]
+for _h,_pts,_f,_s,_st,_c in footprints:
+    if _c: continue
+    _x0=max(0,min(p[0] for p in _pts)-2); _x1=min(W,max(p[0] for p in _pts)+3)
+    _y0=max(0,min(p[1] for p in _pts)-2); _y1=min(H,max(p[1] for p in _pts)+3)
+    dchk.rectangle([_x0,_y0,_x1,_y1],fill=0); dchk.polygon(_pts,outline=1)
+    _ol=np.asarray(chk,dtype=np.uint8)[_y0:_y1,_x0:_x1]>0
+    _rb=b[_y0:_y1,_x0:_x1]; _rw=bw[_y0:_y1,_x0:_x1]; _rc=cnt[_y0:_y1,_x0:_x1]
+    _miss=_ol&(_rb>0)&~_rw&(_rc==1)
+    checked+=int(_ol.sum()); _n=int(_miss.sum()); forced+=_n
+    if _n: forced_ids.append((_n,_x0,_y0))
+    bw[_y0:_y1,_x0:_x1]|=_miss
+print('Стены: периметров проверено пикселей',checked,'; добор стен',forced,(forced_ids[:10] if forced_ids else ''),flush=True)
 assert not np.any((b>0)&(floors>0)&(spacings<4))
 style_map=np.asarray(styles,dtype=np.uint8)
 canopy_map=np.asarray(canopy,dtype=bool)
