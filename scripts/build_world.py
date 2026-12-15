@@ -117,6 +117,30 @@ landmarks={'61475814':9, '79880090':10, '257602883':11,
            '72695311':14, '61453151':10, '33282497':10,
            '61453154':10, '61453148':10}
 styles=Image.new('L',(W,H)); dstyle=ImageDraw.Draw(styles)
+canopy=Image.new('L',(W,H)); dcanopy=ImageDraw.Draw(canopy)
+# Высоты по данным пользователя (2026-12-14): гаражи 3 м, служебные/киоски/бытовки/навесы 4 м,
+# подсобные 5–6 м (взято 6 — правило «наибольшее»), крупные 6 м; группа 8 — органично.
+# Блоки = метры * 4/3 (4 блока на этаж в 3 м). Навесы — открытая форма (крыша на столбах).
+CANOPY_IDS={'35709892','1583935233'}
+HOH={
+'114666344':4,'1375650816':4,'73159467':4,'439111785':4,'439267716':4,'439901954':4,'1538967269':4,'1375684101':4,
+'72695270':4,'90092061':4,'1584516970':4,'78606108':4,'438271876':4,'90092034':4,'439111789':4,'1587049638':4,
+'439111784':5,'439111788':5,'439111787':5,'439111781':5,'439111783':5,
+'1540988996':5,'1540988998':5,'1540988997':5,'226358992':5,'226358993':5,
+'35709892':5,'1583935233':5,
+'547824446':5,'1384425727':5,'1384425728':5,'1384425729':5,'1384425730':5,'1559146942':5,'1384406169':5,'82188946':5,
+'82188956':5,'709529900':5,'82188929':5,'709529901':5,'439111777':5,'1572382451':5,'1569091273':5,'1578787323':5,
+'1583935225':5,'82189010':5,'89533999':5,'89534006':5,'1545095455':5,'1545095454':5,'732975054':5,'82189050':5,
+'82189008':8,'89534082':8,'672257917':8,'672257918':8,'89551968':8,'82189041':8,'82188958':8,'82188955':8,
+'801338281':8,'90092028':8,'1384425715':8,'89796027':8,'89534080':8,'1533602584':8,'801338280':8,'82188950':8,
+'82188936':8,
+'89534079':8,'88010644':8,'34561709':8,'34561710':8,'1384406172':8,'1564688116':8,'88010641':8,'1384425713':8,
+'88010670':8,'88010646':8,'1557916556':8,'74863550':8,'439267717':8,'89534081':8,'1575818862':8,'87397694':8,
+'1384406173':8,'88010649':8,'89534077':8,
+'61453147':8,'61453152':16,'61453149':12,'61453153':12,'88010717':8,'82189002':12,'61453146':8,'88010667':8,
+'61453158':8,'61475852':20,'216972150':12,'216972148':8,'439111782':6,'107984253':8,'107984248':6,'61475838':5,
+'61475843':5,'61475839':5,'89534225':4,'1540058330':5,'61453145':5,'73012090':6,
+}
 footprints=[]; report=[]
 for pts,t,closed,osm_id in ways:
     if 'building' not in t or t['building'] in ('no','roof') or not closed or len(pts)<4: continue
@@ -156,20 +180,23 @@ for pts,t,closed,osm_id in ways:
         floor_count=0; height=10; source='unknown'; source_url=''
     if osm_id in ('c42a-linkA','c42a-linkB'):
         floor_count=3; height=12; source='directory'; source_url='панорамы пользователя (2026-12-14)'
+    if osm_id in HOH:
+        height=HOH[osm_id]; floor_count=0; source='directory'; source_url='данные пользователя (2026-12-14)'
     # Three clear blocks between floor/ceiling slabs, i.e. four per storey.
     # Raising a measured height is a modelling adjustment, not a measurement.
     spacing=4
     if floor_count: height=max(height,spacing*floor_count)
-    counts[source]+=1; building_count+=1; footprints.append((height,pts,floor_count,spacing,landmarks.get(osm_id,0)))
+    counts[source]+=1; building_count+=1; footprints.append((height,pts,floor_count,spacing,landmarks.get(osm_id,0),osm_id in CANOPY_IDS))
     report.append([osm_id,t.get('name',''),t.get('addr:street',''),t.get('addr:housenumber',''),t.get('height',''),t.get('building:levels',''),height,source,source_url,floor_count or ''])
 # Draw tall footprints last so a smaller overlapping OSM feature cannot hide them.
-for height,pts,floor_count,spacing,style in sorted(footprints,key=lambda v:v[0]):
+for height,pts,floor_count,spacing,style,is_canopy in sorted(footprints,key=lambda v:v[0]):
     db.polygon(pts,fill=height)
     df.polygon(pts,fill=floor_count)
     ds.polygon(pts,fill=spacing)
     # Replace the previous outline inside this polygon when footprints overlap.
     dfw.polygon(pts,fill=0,outline=1)
     dstyle.polygon(pts,fill=style)
+    if is_canopy: dcanopy.polygon(pts,fill=1)
 b=np.asarray(buildings,dtype=np.uint16).copy(); b[~inside]=0
 # Buildings win where approximate road widths overlap their footprints. Without
 # this, clipping by the road mask can remove an entire side of a house.
@@ -188,6 +215,7 @@ for dz,dx in ((0,1),(0,-1),(1,0),(-1,0)):
 assert not np.any((b>0) & ~bw & ((b>padded[1:H+1,:W]) | (b>padded[1:H+1,2:W+2]) | (b>padded[:H,1:W+1]) | (b>padded[2:H+2,1:W+1])))
 assert not np.any((b>0)&(floors>0)&(spacings<4))
 style_map=np.asarray(styles,dtype=np.uint8)
+canopy_map=np.asarray(canopy,dtype=bool)
 w=np.asarray(wall,dtype=bool); tr=np.asarray(trim,dtype=bool)&~w
 print('Candidate roads:',road_count,'buildings inside:',building_count,'sources:',counts,'bounds:',W,H,flush=True)
 with open('output/building-heights.csv','w',encoding='utf-8-sig',newline='') as f:
@@ -203,7 +231,7 @@ palette=n.List[C]([C({'Name':Sg('minecraft:'+s)}) for s in ['air','bedrock','dir
 biomes=C({'palette':n.List[Sg]([Sg('minecraft:plains')])})
 def chunk(cx,cz):
     x,z=cx*16,cz*16; rs=r[z:z+16,x:x+16]; ms=mark[z:z+16,x:x+16]; bs=b[z:z+16,x:x+16]; fs=floors[z:z+16,x:x+16]; ss=spacings[z:z+16,x:x+16]; bws=bw[z:z+16,x:x+16]; ws=w[z:z+16,x:x+16]; ts=tr[z:z+16,x:x+16]; ps=plaza_mask[z:z+16,x:x+16]; mon=monument_mask[z:z+16,x:x+16]
-    st=style_map[z:z+16,x:x+16]; zz,xx=np.indices(bs.shape); xx=xx+x; zz=zz+z
+    st=style_map[z:z+16,x:x+16]; cm=canopy_map[z:z+16,x:x+16]; zz,xx=np.indices(bs.shape); xx=xx+x; zz=zz+z
     max_height=int(bs.max())
     # Positions are indexed from y=-64. Surface is y=-61 (index 3).
     end_index=max(15,4+max_height, 4+WALL_HEIGHT if np.any(ws|ts) else 0)
@@ -220,7 +248,11 @@ def chunk(cx,cz):
                 active=bs>=relative_y
                 # Hollow shells, roof and solid intermediate floor slabs.
                 slab=(((ss==3)&(relative_y%3==0)) | ((ss==4)&(relative_y%4==0))) & (relative_y<fs*ss)
-                v[ly][active & (bws | (bs==relative_y) | slab)]=6
+                shell=active & (bws | (bs==relative_y) | slab)
+                if cm.any():
+                    posts=cm & bws & (((xx+zz)%4)==0)
+                    shell=(shell & ~cm) | (active & cm & (posts | (bs==relative_y)))
+                v[ly][shell]=6
                 # Colored walls, glass strips and pale cornices. The patterns
                 # intentionally remain schematic and never alter roof/slabs.
                 facade=active & bws & (st>0)
