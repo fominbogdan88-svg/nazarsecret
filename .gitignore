@@ -1,0 +1,10 @@
+.venv/
+google_drive/
+output/
+
+# Previous generated world archives remain local; the current deliverable is versioned.
+/*.zip
+!/Novokuznetsk-Expanded-1.21.1.zip
+
+__pycache__/
+*.py[cod]
