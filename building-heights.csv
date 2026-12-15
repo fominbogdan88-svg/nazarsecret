@@ -144,8 +144,8 @@
 34562909,,Кузнецкстроевский проспект,42,,,12,estimated,data/estimated_unknown.csv,3
 34562910,,Кузнецкстроевский проспект,36,,,12,estimated,data/estimated_unknown.csv,3
 34562911,,Кузнецкстроевский проспект,34А,,,36,estimated,data/estimated_unknown.csv,9
-34562913,,Кузнецкстроевский проспект,32А,,,28,estimated,data/estimated_unknown.csv,7
-34562914,,Кузнецкстроевский проспект,32Б,,,36,estimated,data/estimated_unknown.csv,9
+34562913,,Кузнецкстроевский проспект,32А,,,40,directory,данные пользователя (2026-12-14),10
+34562914,,Кузнецкстроевский проспект,32Б,,,40,directory,данные пользователя (2026-12-14),10
 34562915,,Кузнецкстроевский проспект,34Б,,,36,estimated,data/estimated_unknown.csv,9
 34562917,,улица Тольятти,47,,,36,estimated,data/estimated_unknown.csv,9
 34562918,,улица Тольятти,51,,,36,estimated,data/estimated_unknown.csv,9
@@ -1432,7 +1432,7 @@
 114666344,Гаражи,,,,,16,estimated,data/estimated_unknown.csv,4
 118466598,,проспект Строителей,3/6,,,12,estimated,data/estimated_unknown.csv,3
 118466599,,проспект Строителей,3,,,12,estimated,data/estimated_unknown.csv,3
-125758374,ЭРЦ,Кузнецкстроевский проспект,14,,,8,estimated,data/estimated_unknown.csv,2
+125758374,ЭРЦ,Кузнецкстроевский проспект,14,,,20,directory,данные пользователя (2026-12-14),5
 127535061,,,,,1,4,levels,,1
 129176985,Бильярдный клуб,улица Тольятти,47,,,12,estimated,data/estimated_unknown.csv,3
 132428568,,Октябрьский проспект,2,,,20,directory,https://openaddress.ru/houses/street/20c5065f-2003-417d-bdf2-d6dfb030a580,5

@@ -323,3 +323,6 @@ osm_way_id,street,house_number,floors,source_url,height_m
 132935720,улица Покрышкина,10,8,https://dom.mingkh.ru/kemerovskaya-oblast/novokuzneck/1036898,
 90092004,Транспортная улица,47,9,https://dom.mingkh.ru/kemerovskaya-oblast/novokuzneck/443372,
 90092024,Транспортная улица,47,9,https://dom.mingkh.ru/kemerovskaya-oblast/novokuzneck/443372,
+125758374,Кузнецкстроевский проспект,14,5,данные пользователя (2026-12-14),
+34562913,Кузнецкстроевский проспект,32А,10,данные пользователя (2026-12-14),
+34562914,Кузнецкстроевский проспект,32Б,10,данные пользователя (2026-12-14),
