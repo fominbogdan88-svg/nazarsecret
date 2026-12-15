@@ -77,6 +77,17 @@ def _raster(poly,mode):
     return np.asarray(img,dtype=bool)
 mall_fp=_raster(_mall_poly,'fill')
 mall_perim=_raster(_mall_poly,'line')&mall_fp
+# перегородки по планам 2ГИС (5 этажей): data/mall_walls_0..4.png
+# (привязка планов и извлечение стен — scripts/mall_walls_from_plans.py)
+_mfy,_mfx=np.where(mall_fp)
+_mx0,_mx1=int(_mfx.min()),int(_mfx.max())+1
+_mz0,_mz1=int(_mfy.min()),int(_mfy.max())+1
+wall_plans=[]
+for _k in range(5):
+    _wm=np.asarray(Image.open(f'data/mall_walls_{_k}.png').convert('L'))>127
+    _wf=np.zeros((H,W),bool)
+    _wf[_mz0:_mz1,_mx0:_mx1]=_wm
+    wall_plans.append(_wf&mall_fp)
 def _rot_ellipse(cx,cz,rx,ry,deg):
     th=math.radians(deg); pts=[]
     for k in range(24):
@@ -100,11 +111,7 @@ void_d3=np.asarray(Image.fromarray((void*255).astype(np.uint8)).filter(ImageFilt
 void_d9=np.asarray(Image.fromarray((void*255).astype(np.uint8)).filter(ImageFilter.MaxFilter(19)),dtype=bool)
 ring=void_d3&~void                      # перила по краю атриумов
 gallery=void_d9&~void_d3&mall_fp        # галереи вокруг атриумов
-# перегородки магазинов: сетка юнитов 13 м с дверными проёмами
-_gi=np.indices((H,W))
-grid=((_gi[0]%13==0)|(_gi[1]%13==0))
-doors=((_gi[0]+_gi[1])%7<2)
-part=grid&mall_fp&~void_d9&~doors
+# перегородки магазинов: трассировка планов 2ГИС (wall_plans, см. выше)
 # ядра: лестницы/лифты
 _perp=(math.cos(math.radians(_ax+90)),math.sin(math.radians(_ax+90)))
 def _rect_mask(cx,cz,w,h,deg):
@@ -118,9 +125,6 @@ for _t,_off in ((0.30,24),(0.62,-22),(0.88,20)):
     _cx,_cz=_along(_t); _cx+=_perp[0]*_off; _cz+=_perp[1]*_off
     core|=_rect_mask(_cx,_cz,3,3,_ax)
 core&=fp_er
-# «Лента» (гипермаркет) в цоколе, западная часть
-lenta=_rect_mask(*_along(0.10),22,14,_ax)&fp_er
-lenta_edge=np.asarray(Image.fromarray((lenta*255).astype(np.uint8)).filter(ImageFilter.MaxFilter(3)),dtype=bool)&~lenta
 # каток на 4 этаже (юго-восточное крыло)
 ice=_rect_mask(*_along(0.88),14,8,_ax)&fp_er
 # кинотеатр «Планета Кино Сити»: 7 залов (тёмные объёмы) вдоль северо-востока
@@ -183,7 +187,7 @@ for _a in (A2,A3):
     _gable=np.where((_proj/_rx)**2+(_perpd/_ry)**2<1.0,np.maximum(0,4-(_perpd//3)).astype(np.uint8),0)
     mextra=np.maximum(mextra,_gable)
 mall_top_extra=mextra
-print('Сити Молл: контур',int(mall_fp.sum()),'м2; атриумы',int(void.sum()),'м2; купол до +',int(mextra.max()),'блоков',flush=True)
+print('Сити Молл: контур',int(mall_fp.sum()),'м2; атриумы',int(void.sum()),'м2; перегородки 1 эт.',int(wall_plans[1].sum()),'блоков; купол до +',int(mextra.max()),'блоков',flush=True)
 road_count=building_count=0
 roadtypes={'motorway':20,'trunk':18,'primary':16,'secondary':14,'tertiary':12,'unclassified':8,'residential':8,'living_street':7,'service':5,'road':8}
 for pts,t,closed,osm_id in ways:
@@ -369,8 +373,8 @@ with open('output/building-heights.csv','w',encoding='utf-8-sig',newline='') as 
 # Слой Сити Молла по высоте y: перекрытия, перегородки, атриумы, купол, фонари.
 def mall_layer(y,sl):
     z0,z1=sl[0].start,sl[0].stop; x0,x1=sl[1].start,sl[1].stop
-    fp=mall_fp[sl]; pm=mall_perim[sl]; vo=void[sl]; rg=ring[sl]; pa=part[sl]; co=core[sl]
-    le=lenta_edge[sl]; ic=ice[sl]; cn=cine[sl]; fd=food[sl]; en=entr[sl]
+    fp=mall_fp[sl]; pm=mall_perim[sl]; vo=void[sl]; rg=ring[sl]; co=core[sl]
+    ic=ice[sl]; cn=cine[sl]; fd=food[sl]; en=entr[sl]
     rh=ramp_h[sl]; rm=ramp_m[sl]; me=mall_top_extra[sl]
     gx,gz=np.meshgrid(np.arange(x0,x1),np.arange(z0,z1))
     out=np.zeros(fp.shape,np.uint8)
@@ -378,14 +382,17 @@ def mall_layer(y,sl):
         out[fp]=8
     elif 1<=y<=3:
         out[((gz%9<2)&(gx%9<2))&fp]=7
-        out[le&fp]=5
+        out[wall_plans[0][sl]]=5
         out[rm&(rh>=y-1)]=8
     elif y in (4,8,12,16,20):
         out[fp]=8
         if y in (8,12,16,20): out[vo]=0
         if y==16: out[ic]=13
     elif y in (5,6,7,9,10,11,13,14,15,17,18,19):
-        out[pa]=5; out[co]=7; out[rg]=15
+        fl=1 if y<=7 else (2 if y<=11 else (3 if y<=15 else 4))
+        out[wall_plans[fl][sl]]=5
+        out[vo]=0
+        out[co]=7; out[rg]=15
         out[pm]=15
         out[pm&((gx+gz)%5==0)]=5
         if y<=7: out[en]=0
